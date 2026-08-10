@@ -1,0 +1,43 @@
+# CarrierWave playout daemon.
+#
+# A station must come back on air by itself after a power cut, so the unit is
+# set to restart unconditionally and is ordered after the network and sound
+# stack. Install with:
+#   sudo systemctl enable --now cwd@yourstation
+[Unit]
+Description=CarrierWave playout daemon (%i)
+Documentation=https://carrierwave.systems/docs
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=carrierwave
+Group=audio
+ExecStart=/usr/bin/cwd --station %i --database /var/lib/carrierwave/carrierwave.db --bed /var/lib/carrierwave/emergency.wav
+Restart=always
+RestartSec=3
+# Playout is a real-time workload: without these the kernel will happily
+# schedule a background job over the audio thread and the station will glitch.
+LimitRTPRIO=95
+LimitMEMLOCK=infinity
+Nice=-10
+IOSchedulingClass=realtime
+IOSchedulingPriority=2
+
+# Hardening. The daemon only ever needs its own data directory.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/carrierwave /var/log/carrierwave
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=carrierwave
+
+[Install]
+WantedBy=multi-user.target

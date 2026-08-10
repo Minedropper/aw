@@ -1,0 +1,10 @@
+cw_add_library(cw_db
+    SOURCES
+        src/Database.cpp
+        src/Repositories.cpp
+        src/CredentialStore.cpp
+    PUBLIC_INCLUDE
+        "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    PUBLIC_DEPS
+        cw::cw_core
+        SQLite3::SQLite3)

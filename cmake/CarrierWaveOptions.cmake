@@ -1,0 +1,23 @@
+# CarrierWave build options
+include_guard(GLOBAL)
+
+option(CW_BUILD_GUI        "Build the Qt 6 studio application"        ON)
+option(CW_BUILD_TESTS      "Build unit and integration tests"         ON)
+option(CW_WITH_FFMPEG      "Enable FFmpeg decoding/encoding"          ON)
+option(CW_WITH_OPENSSL     "Enable TLS and encrypted credentials"     ON)
+option(CW_ENABLE_LTO       "Enable link time optimisation in Release" ON)
+option(CW_ENABLE_ASAN      "Build with AddressSanitizer"              OFF)
+option(CW_ENABLE_TSAN      "Build with ThreadSanitizer"               OFF)
+option(CW_ENABLE_WERROR    "Treat warnings as errors"                 OFF)
+option(CW_ENABLE_FAST_MATH "Allow reassociation in the DSP hot paths" OFF)
+
+if(CW_ENABLE_LTO)
+    include(CheckIPOSupported)
+    check_ipo_supported(RESULT cw_ipo_supported OUTPUT cw_ipo_message)
+    if(cw_ipo_supported)
+        set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
+        set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO ON)
+    else()
+        message(STATUS "LTO unavailable: ${cw_ipo_message}")
+    endif()
+endif()

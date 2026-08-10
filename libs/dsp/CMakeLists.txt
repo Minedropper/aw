@@ -1,0 +1,14 @@
+cw_add_library(cw_dsp
+    SOURCES
+        src/LoudnessMeter.cpp
+        src/TruePeak.cpp
+        src/Dynamics.cpp
+        src/Limiter.cpp
+        src/Multiband.cpp
+        src/Stereo.cpp
+        src/Analyzer.cpp
+        src/DspChain.cpp
+    PUBLIC_INCLUDE
+        "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    PUBLIC_DEPS
+        cw::cw_core)
